@@ -15,6 +15,14 @@
   const FONT = "'Comic Sans MS','Comic Sans','Chalkboard SE',cursive";
 
   const vm = Scratch.vm;
+  const runtime = vm.runtime;
+
+  function getKeyByValue(object, name, value) {
+    for (const key in object) {
+      if (object[key][name] === value) return key;
+    }
+    return "";
+  }
 
   const cfg = {
     title: 'ehh, you need a password to unlock this game',
@@ -445,6 +453,24 @@
   };
 
   class lockfrompmp {
+    constructor() {
+      runtime.on('EXTENSION_ADDED', () => {
+        runtime.startHats('lockurselffrompmp_onExtension');
+      });
+
+      runtime.on('PROJECT_LOADED', () => {
+        const targets = runtime.targets;
+        setTimeout(() => {
+          for (let i = 0; i < targets.length; i++) {
+            const target = targets[i];
+            const object = target.blocks._blocks;
+            const keyV = getKeyByValue(object, 'opcode', 'lockurselffrompmp_onProjectLoad');
+            if (keyV) runtime._pushThread(object[keyV].id, target);
+          }
+        }, 10);
+      });
+    }
+
     getInfo() {
       return {
         id: 'lockurselffrompmp',
@@ -510,6 +536,19 @@
             arguments: {
               STATE: { type: Scratch.ArgumentType.STRING, menu: 'onOff', defaultValue: 'on' }
             }
+          },
+          '---',
+          {
+            opcode: 'onExtension',
+            blockType: Scratch.BlockType.EVENT,
+            isEdgeActivated: false,
+            text: 'when extension is added'
+          },
+          {
+            opcode: 'onProjectLoad',
+            blockType: Scratch.BlockType.EVENT,
+            isEdgeActivated: false,
+            text: 'when project loads'
           }
         ],
         menus: {
